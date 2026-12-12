@@ -1,0 +1,26 @@
+{
+  "label_order": [
+    "epidural",
+    "intraparenchymal",
+    "intraventricular",
+    "subarachnoid",
+    "subdural",
+    "any"
+  ],
+  "label_weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0
+  ],
+  "index_to_label": {
+    "0": "epidural",
+    "1": "intraparenchymal",
+    "2": "intraventricular",
+    "3": "subarachnoid",
+    "4": "subdural",
+    "5": "any"
+  }
+}

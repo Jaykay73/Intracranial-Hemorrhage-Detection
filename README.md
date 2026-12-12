@@ -88,6 +88,29 @@ All outputs are saved under `/kaggle/working/rsna_ich_outputs/` (or `./rsna_ich_
 
 ---
 
+## Exported Models & Kaggle Benchmark Results
+
+Trained weights, metrics, and evaluation plots are stored in [`models/`](./models) and [`results/`](./results):
+
+- [`models/best_model.pt`](./models/best_model.pt) (16.4 MB) — Self-contained PyTorch checkpoint (EfficientNet-B0 weights + preprocessing & label config).
+- [`models/best_model.onnx`](./models/best_model.onnx) (16.1 MB) — Dynamic-batch ONNX probability model (`opset=17`).
+- [`results/evaluation_metrics.json`](./results/evaluation_metrics.json), [`results/per_class_metrics.csv`](./results/per_class_metrics.csv), [`results/training_history.csv`](./results/training_history.csv), and 9 diagnostic plots in [`results/plots/`](./results/plots).
+
+### Validation Performance (107,504 Unseen-Patient CT Slices, Epoch 2 Checkpoint)
+
+- **Overall Weighted Multi-Label Log Loss:** `0.07825` | **Mean ROC-AUC:** `0.9710` | **Mean PR-AUC:** `0.7238` | **Mean Brier:** `0.01891`
+
+| Label | Support (+) | Prevalence (%) | Log Loss | ROC-AUC | PR-AUC | Brier | F1@0.5 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `epidural` | 449 | 0.418% | 0.01842 | 0.9531 | 0.1877 | 0.00412 | 0.1869 |
+| `intraparenchymal` | 4,940 | 4.595% | 0.05312 | 0.9846 | 0.8594 | 0.01414 | 0.7919 |
+| `intraventricular` | 3,726 | 3.466% | 0.03568 | 0.9911 | 0.8899 | 0.00963 | 0.8173 |
+| `subarachnoid` | 5,220 | 4.856% | 0.08515 | 0.9597 | 0.7271 | 0.02295 | 0.6366 |
+| `subdural` | 6,852 | 6.374% | 0.09986 | 0.9641 | 0.7703 | 0.02743 | 0.6643 |
+| `any` *(weight=2)* | 15,278 | 14.212% | 0.12776 | 0.9734 | 0.9083 | 0.03519 | 0.8333 |
+
+---
+
 ## Known Limitations & Attribution
 
 - **Clinical Limitation:** This model is an educational and research prototype. It has not undergone clinical validation, regulatory approval, or prospective evaluation. Its predictions must not be used for diagnosis, treatment, or clinical decision-making.

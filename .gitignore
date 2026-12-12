@@ -1,9 +1,16 @@
-# Kaggle / local outputs & model artifacts
+# Kaggle / local outputs & raw archives
 rsna_ich_outputs/
+Results from Training/
+Results from Training.zip
+*.zip
 *.pt
 *.pth
 *.onnx
 submission.csv
+
+# Track exported production models
+!models/best_model.pt
+!models/best_model.onnx
 
 # Medical imaging data (never commit raw DICOMs)
 *.dcm
