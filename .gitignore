@@ -15,6 +15,8 @@ submission.csv
 # Medical imaging data (never commit raw DICOMs)
 *.dcm
 *.DCM
+!public/dicom-examples/*.dcm
+!public/dicom-examples/*.DCM
 data/
 input/
 
@@ -24,3 +26,10 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# Next.js app build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env*.local
