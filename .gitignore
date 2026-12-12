@@ -8,6 +8,8 @@ submission.csv
 # Medical imaging data (never commit raw DICOMs)
 *.dcm
 *.DCM
+!public/dicom-examples/*.dcm
+!public/dicom-examples/*.DCM
 data/
 input/
 

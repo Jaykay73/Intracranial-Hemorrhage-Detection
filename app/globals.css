@@ -103,6 +103,15 @@ h1 { font-size: clamp(30px, 3vw, 39px); letter-spacing: -1.6px; line-height: 1.1
 .field-hint { color: #8a999b; font-size: 14px; margin: 6px 1px 0; }
 .field-hint code { font-family: var(--font-geist-mono), monospace; font-size: 14px; background: #f0f4f3; color: #527277; padding: 2px 4px; border-radius: 3px; }
 .scan-block { margin-top: 17px; }
+.example-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 7px; }
+.example-option { min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-muted); color: var(--foreground); text-align: left; transition: border-color .15s, background .15s; }
+.example-option:hover:not(:disabled), .example-option--selected { border-color: var(--primary); background: var(--soft); }
+.example-option:disabled { cursor: wait; opacity: .7; }
+.example-option strong, .example-option small { display: block; }
+.example-option strong { font-size: 14px; font-weight: 600; }
+.example-option small { margin-top: 1px; color: var(--muted); font-size: 14px; }
+.example-action { flex: 0 0 auto; color: var(--primary-strong); font-size: 14px; font-weight: 600; }
+.example-disclaimer { margin: 0 0 9px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .settings-panel { margin-top: 21px; border: 1px solid #e4ebea; border-radius: 8px; overflow: hidden; }
 .settings-title { height: 35px; display: flex; align-items: center; gap: 8px; padding: 0 11px; color: #648087; background: #f8faf9; border-bottom: 1px solid #e7edec; font-size: 14px; font-weight: 620; }
 .setting-row { min-height: 52px; padding: 7px 11px; display: flex; align-items: center; cursor: pointer; }

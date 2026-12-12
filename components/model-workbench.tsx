@@ -8,6 +8,12 @@ import {
 } from "lucide-react";
 import { runInference, type DicomPreview, type Prediction } from "@/lib/inference";
 
+const SAMPLE_DICOMS = [
+  { name: "Baseline phantom", detail: "Uniform synthetic pixel field", file: "synthetic-pattern-01.dcm" },
+  { name: "Gradient phantom", detail: "Smooth synthetic intensity gradient", file: "synthetic-pattern-02.dcm" },
+  { name: "Texture phantom", detail: "Synthetic texture pattern", file: "synthetic-pattern-03.dcm" },
+] as const;
+
 function formatSize(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -67,11 +73,51 @@ export function ModelWorkbench() {
   const [scan, setScan] = useState<File | null>(null);
   const [normalize, setNormalize] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [modelLoading, setModelLoading] = useState(true);
+  const [exampleLoading, setExampleLoading] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Prediction[] | null>(null);
   const [preview, setPreview] = useState<DicomPreview | null>(null);
   const [runInfo, setRunInfo] = useState<{ size: number; target: string; windows: readonly (readonly [number, number])[]; metadataDetected: boolean; normalizationApplied: boolean } | null>(null);
   const [activeTab, setActiveTab] = useState<"analysis" | "preprocessing">("analysis");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/models/best_model.onnx")
+      .then((response) => {
+        if (!response.ok) throw new Error("The included model could not be loaded.");
+        return response.blob();
+      })
+      .then((blob) => {
+        if (active) {
+          setModel(new File([blob], "best_model.onnx", { type: "application/octet-stream" }));
+        }
+      })
+      .catch((cause) => {
+        if (active) setError(cause instanceof Error ? cause.message : "The included model could not be loaded.");
+      })
+      .finally(() => {
+        if (active) setModelLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  async function loadExample(fileName: string) {
+    setExampleLoading(fileName);
+    setError("");
+    try {
+      const response = await fetch(`/dicom-examples/${fileName}`);
+      if (!response.ok) throw new Error("This synthetic DICOM example could not be loaded.");
+      const file = new File([await response.blob()], fileName, { type: "application/dicom" });
+      setScan(file);
+      setResult(null);
+      setPreview(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "This synthetic DICOM example could not be loaded.");
+    } finally {
+      setExampleLoading(null);
+    }
+  }
 
   async function analyze() {
     if (!model || !scan) return;
@@ -137,7 +183,7 @@ export function ModelWorkbench() {
               <h1>Test your model<span className="title-period">.</span></h1>
               <p className="intro-copy">Run a trained model against a single head CT slice. Inference stays local in your browser.</p>
             </div>
-            <div className="model-chip"><span className="chip-icon"><Activity size={16} /></span><span><small>MODEL FORMAT</small><strong>ONNX · browser runtime</strong></span></div>
+            <div className="model-chip"><span className="chip-icon"><Activity size={16} /></span><span><small>MODEL FORMAT</small><strong>Included ONNX · browser runtime</strong></span></div>
           </section>
 
           <div className="workbench-grid">
@@ -148,13 +194,22 @@ export function ModelWorkbench() {
               </div>
               <div className="field-block">
                 <div className="field-heading"><label htmlFor="model-file">Trained model</label><span className="required-label">REQUIRED</span></div>
-                <FilePicker id="model-file" disabled={loading} title="Choose ONNX model" description="Notebook export · .onnx" accept=".onnx,application/octet-stream" file={model} onFile={(file) => { setModel(file); setResult(null); setPreview(null); setError(""); }} icon={Cpu} />
-                <p className="field-hint">Use <code>best_model.onnx</code> from the notebook&apos;s artifacts folder.</p>
+                <FilePicker id="model-file" disabled={loading || modelLoading} title={modelLoading ? "Loading included model…" : "Choose another ONNX model"} description={modelLoading ? "Downloading bundled model" : "Replace the included model · .onnx"} accept=".onnx,application/octet-stream" file={model} onFile={(file) => { setModel(file); setResult(null); setPreview(null); setError(""); }} icon={Cpu} />
+                <p className="field-hint">{modelLoading ? "Loading the trained model from this site…" : model ? "Included trained model is ready. You can replace it with another .onnx file." : "Select an ONNX model to continue."}</p>
               </div>
               <div className="field-block scan-block">
                 <div className="field-heading"><label htmlFor="scan-file">CT slice</label><span className="required-label">REQUIRED</span></div>
-                <FilePicker id="scan-file" disabled={loading} title="Choose DICOM slice" description="Single axial image · .dcm" accept=".dcm,application/dicom,application/octet-stream" file={scan} onFile={(file) => { setScan(file); setResult(null); setPreview(null); setError(""); }} icon={FileImage} />
-                <p className="field-hint">One uncompressed, single-frame monochrome CT image.</p>
+                <div className="example-list" aria-label="Synthetic DICOM examples">
+                  {SAMPLE_DICOMS.map((sample) => (
+                    <button key={sample.file} type="button" className={`example-option ${scan?.name === sample.file ? "example-option--selected" : ""}`} onClick={() => loadExample(sample.file)} disabled={loading || exampleLoading !== null} aria-pressed={scan?.name === sample.file}>
+                      <span><strong>{sample.name}</strong><small>{sample.detail}</small></span>
+                      <span className="example-action">{exampleLoading === sample.file ? "Loading…" : scan?.name === sample.file ? "Selected" : "Try"}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="example-disclaimer">Synthetic DICOM fixtures for testing the workflow only. They are not real CT scans and have no clinical meaning.</p>
+                <FilePicker id="scan-file" disabled={loading || exampleLoading !== null} title="Choose DICOM slice" description="Single axial image · .dcm" accept=".dcm,application/dicom,application/octet-stream" file={scan} onFile={(file) => { setScan(file); setResult(null); setPreview(null); setError(""); }} icon={FileImage} />
+                <p className="field-hint">Or upload one uncompressed, single-frame monochrome CT image.</p>
               </div>
 
               <div className="settings-panel">
