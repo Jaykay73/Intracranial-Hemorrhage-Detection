@@ -17,3 +17,10 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# Next.js app build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env*.local
