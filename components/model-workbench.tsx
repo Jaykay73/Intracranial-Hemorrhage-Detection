@@ -157,44 +157,41 @@ export function ModelWorkbench() {
       <aside className="sidebar">
         <a className="brand" href="#workbench" aria-label="Cerebra home">
           <span className="brand-symbol"><Brain size={21} strokeWidth={1.8} /></span>
-          <span><strong>cerebra</strong><small>MODEL WORKBENCH</small></span>
+          <span><strong>cerebra</strong><small>DICOM workbench</small></span>
         </a>
-        <div className="sidebar-label">WORKSPACE</div>
         <nav className="side-nav" aria-label="Main navigation">
           <a className="nav-item nav-item--active" href="#workbench" aria-label="Test a scan"><ScanLine size={18} /><span>Test a scan</span><span className="nav-dot" /></a>
           <a className="nav-item" href="#results" aria-label="Results"><Layers3 size={18} /><span>Results</span></a>
         </nav>
         <div className="sidebar-footer">
           <div className="privacy-note"><LockKeyhole size={16} /><span><strong>Private by design</strong><small>Files stay on this device</small></span></div>
-          <div className="sidebar-version"><span>NOTEBOOK MODEL</span><strong>RSNA · 6 labels</strong></div>
+          <div className="sidebar-version"><strong>RSNA intracranial hemorrhage model</strong><span>Six output classes</span></div>
         </div>
       </aside>
 
       <main className="main-column" id="workbench">
         <header className="topbar">
           <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>Model testing</strong></div>
-          <div className="topbar-status"><span className="status-dot" aria-hidden="true" /><span className="status-label" aria-hidden="true">READY TO TEST</span><span className="sr-only">Ready to test</span><span className="topbar-divider" /><a aria-label="About this workbench" className="help-button" href="#privacy"><CircleHelp size={17} /></a></div>
+          <div className="topbar-status"><span className="status-dot" aria-hidden="true" /><span className="status-label">{model ? "Model ready" : modelLoading ? "Initializing model" : "Model unavailable"}</span><a aria-label="About this workbench" className="help-button" href="#privacy"><CircleHelp size={17} /></a></div>
         </header>
 
         <div className="page-content">
           <section className="intro-row">
             <div>
-              <div className="eyebrow"><span className="eyebrow-line" /> RSNA INTRACRANIAL HEMORRHAGE</div>
-              <h1>Test your model<span className="title-period">.</span></h1>
-              <p className="intro-copy">Run a trained model against a single head CT slice. Inference stays local in your browser.</p>
+              <h1>Test <span className="title-mark">your model</span></h1>
+              <p className="intro-copy">Run the bundled RSNA model on one head CT slice. The scan and inference stay in this browser.</p>
             </div>
-            <div className="model-chip"><span className="chip-icon"><Activity size={16} /></span><span><small>MODEL FORMAT</small><strong>Included ONNX · browser runtime</strong></span></div>
+            <div className="model-chip"><span className="chip-icon"><Activity size={16} /></span><span><strong>ONNX model</strong><small>Running locally in WebAssembly</small></span></div>
           </section>
 
           <div className="workbench-grid">
             <section className="panel input-panel" aria-labelledby="input-heading">
               <div className="panel-heading">
-                <div className="section-index">01</div>
-                <div><h2 id="input-heading">Set up a test</h2><p>Add the ONNX export and one DICOM slice</p></div>
+                <div><h2 id="input-heading">Prepare a scan</h2><p>Use the bundled model or select a different ONNX export</p></div>
               </div>
               <div className="field-block">
                 <div className="field-heading"><label htmlFor="model-file">Trained model</label><span className="required-label">REQUIRED</span></div>
-                <FilePicker id="model-file" disabled={loading || modelLoading} title={modelLoading ? "Preparing included model…" : "Choose another ONNX model"} description={modelLoading ? "Loading ONNX runtime" : "Replace the included model · .onnx"} accept=".onnx,application/octet-stream" file={model} onFile={(file) => { setModel(file); setResult(null); setPreview(null); setError(""); }} icon={Cpu} />
+                <FilePicker id="model-file" disabled={loading || modelLoading} title={modelLoading ? "Preparing included model…" : "Choose another ONNX model"} description={modelLoading ? "Loading ONNX runtime" : "Replace the included model (.onnx)"} accept=".onnx,application/octet-stream" file={model} onFile={(file) => { setModel(file); setResult(null); setPreview(null); setError(""); }} icon={Cpu} />
                 <p className="field-hint">{modelLoading ? "Loading and initializing the trained ONNX model in your browser…" : model ? "Included ONNX model is initialized and ready. You can replace it with another .onnx file." : "Select an ONNX model to continue."}</p>
               </div>
               <div className="field-block scan-block">
@@ -208,7 +205,7 @@ export function ModelWorkbench() {
                   ))}
                 </div>
                 <p className="example-disclaimer">Synthetic DICOM fixtures for testing the workflow only. They are not real CT scans and have no clinical meaning.</p>
-                <FilePicker id="scan-file" disabled={loading || exampleLoading !== null} title="Choose DICOM slice" description="Single axial image · .dcm" accept=".dcm,application/dicom,application/octet-stream" file={scan} onFile={(file) => { setScan(file); setResult(null); setPreview(null); setError(""); }} icon={FileImage} />
+                <FilePicker id="scan-file" disabled={loading || exampleLoading !== null} title="Choose DICOM slice" description="Single axial image (.dcm)" accept=".dcm,application/dicom,application/octet-stream" file={scan} onFile={(file) => { setScan(file); setResult(null); setPreview(null); setError(""); }} icon={FileImage} />
                 <p className="field-hint">Or upload one uncompressed, single-frame monochrome CT image.</p>
               </div>
 
@@ -219,7 +216,7 @@ export function ModelWorkbench() {
                   <span className={`switch ${normalize ? "switch--on" : ""}`} aria-hidden="true"><span /></span>
                   <input id="normalize" className="sr-only" type="checkbox" checked={normalize} onChange={(event) => { setNormalize(event.target.checked); setResult(null); setPreview(null); setError(""); }} />
                 </label>
-                <div className="windowing-row"><span>CT windowing</span><strong>Brain · Subdural · Bone</strong></div>
+                <div className="windowing-row"><span>CT windowing</span><strong>Brain, subdural, bone</strong></div>
               </div>
 
               {error && <div className="error-message" role="alert"><AlertCircle size={17} /><span>{error}</span></div>}
@@ -233,17 +230,15 @@ export function ModelWorkbench() {
             <section className="panel results-panel" id="results" aria-labelledby="results-heading">
               <div className="results-head">
                 <div className="panel-heading results-panel-heading">
-                  <div className="section-index">02</div>
-                  <div><h2 id="results-heading">Analysis</h2><p>{result ? "Model output for this slice" : "Predictions will appear here"}</p></div>
+                    <div><h2 id="results-heading">Analysis</h2><p>{result ? "Model output for this slice" : "Predictions will appear here"}</p></div>
                 </div>
                 {result && <button className="export-button" onClick={downloadResults}>Export <ArrowDownToLine size={14} /></button>}
               </div>
               {!result ? (
                 <div className="empty-analysis">
-                  <div className="empty-art"><div className="scan-ring scan-ring--outer" /><div className="scan-ring scan-ring--inner" /><div className="empty-brain"><Brain size={44} strokeWidth={1.1} /></div><span className="scan-cross scan-cross--one" /><span className="scan-cross scan-cross--two" /></div>
-                  <strong>Ready when you are</strong>
-                  <p>Choose a trained ONNX model and a DICOM slice to see the six class probabilities.</p>
-                  <div className="result-labels">{["Epidural", "Intraparenchymal", "Intraventricular", "Subarachnoid", "Subdural", "Any"].map((label) => <span key={label}>{label}</span>)}</div>
+                  <span className="empty-marker" aria-hidden="true" />
+                  <strong>No scan analyzed</strong>
+                  <p>Choose one DICOM slice and run analysis. The six model scores will appear here.</p>
                   <span className="demo-note"><LockKeyhole size={13} /> No sample or fabricated predictions</span>
                 </div>
               ) : (
@@ -264,21 +259,21 @@ export function ModelWorkbench() {
                       </div>
                     ))}</div>
                   ) : (
-                    <div className="preprocessing-details"><div><span>Input tensor</span><strong>1 × 3 × {runInfo?.size} × {runInfo?.size}</strong></div><div><span>Window channels</span><strong>Brain {runInfo?.windows[0].join(" / ")} · Subdural {runInfo?.windows[1].join(" / ")} · Bone {runInfo?.windows[2].join(" / ")}</strong></div><div><span>Normalization</span><strong>{runInfo?.normalizationApplied ? "ImageNet mean / std" : "Disabled for this run"}</strong></div><div><span>Model metadata</span><strong>{runInfo?.metadataDetected ? "Embedded settings applied" : "Notebook defaults applied"}</strong></div><div><span>Execution</span><strong>{runInfo?.target}</strong></div></div>
+                    <div className="preprocessing-details"><div><span>Input tensor</span><strong>1 × 3 × {runInfo?.size} × {runInfo?.size}</strong></div><div><span>Window channels</span><strong>Brain {runInfo?.windows[0].join(" / ")}, subdural {runInfo?.windows[1].join(" / ")}, bone {runInfo?.windows[2].join(" / ")}</strong></div><div><span>Normalization</span><strong>{runInfo?.normalizationApplied ? "ImageNet mean / std" : "Disabled for this run"}</strong></div><div><span>Model metadata</span><strong>{runInfo?.metadataDetected ? "Embedded settings applied" : "Notebook defaults applied"}</strong></div><div><span>Execution</span><strong>{runInfo?.target}</strong></div></div>
                   )}
                   <div className="flag-summary"><span className="flag-icon"><Check size={15} /></span><span>{predicted.length ? <><strong>{predicted.map((item) => item.label).join(", ")}</strong> above the 0.50 reference threshold</> : "No subtype probability exceeds the 0.50 reference threshold"}</span></div>
-                  <p className="result-disclaimer">Research prototype · not for clinical diagnosis or treatment decisions.</p>
+                  <p className="result-disclaimer">Research prototype; not for clinical diagnosis or treatment decisions.</p>
                 </div>
               )}
             </section>
           </div>
 
           <section className="pipeline-strip" aria-label="Model preprocessing pipeline">
-            <div className="pipeline-title"><span>NOTEBOOK PIPELINE</span><strong>From pixels to probabilities</strong></div>
-            <div className="pipeline-step"><span className="pipeline-icon"><FileUp size={17} /></span><span><small>INPUT</small><strong>DICOM slice</strong></span></div><span className="pipeline-connector" />
-            <div className="pipeline-step"><span className="pipeline-icon"><Layers3 size={17} /></span><span><small>PREPROCESS</small><strong>3 CT windows</strong></span></div><span className="pipeline-connector" />
-            <div className="pipeline-step"><span className="pipeline-icon"><Cpu size={17} /></span><span><small>INFERENCE</small><strong>ONNX model</strong></span></div><span className="pipeline-connector" />
-            <div className="pipeline-step"><span className="pipeline-icon"><Activity size={17} /></span><span><small>OUTPUT</small><strong>6 probabilities</strong></span></div>
+            <div className="pipeline-title"><span>How analysis runs</span><strong>From pixels to probabilities</strong></div>
+            <div className="pipeline-step"><span className="pipeline-icon"><FileUp size={17} /></span><span><small>Input</small><strong>DICOM slice</strong></span></div><span className="pipeline-connector" />
+            <div className="pipeline-step"><span className="pipeline-icon"><Layers3 size={17} /></span><span><small>Preprocessing</small><strong>Three CT windows</strong></span></div><span className="pipeline-connector" />
+            <div className="pipeline-step"><span className="pipeline-icon"><Cpu size={17} /></span><span><small>Inference</small><strong>ONNX model</strong></span></div><span className="pipeline-connector" />
+            <div className="pipeline-step"><span className="pipeline-icon"><Activity size={17} /></span><span><small>Output</small><strong>Six probabilities</strong></span></div>
           </section>
 
           <footer className="page-footer" id="privacy"><span><strong>Research use only.</strong> This interface is not a medical device and has not been clinically validated.</span><a href="https://www.rsna.org/education/ai-resources-and-training/ai-image-challenge/rsna-intracranial-hemorrhage-detection-challenge" target="_blank" rel="noreferrer">About the RSNA challenge <ArrowUpRight size={13} /></a></footer>
