@@ -1,0 +1,19 @@
+# Kaggle / local outputs & model artifacts
+rsna_ich_outputs/
+*.pt
+*.pth
+*.onnx
+submission.csv
+
+# Medical imaging data (never commit raw DICOMs)
+*.dcm
+*.DCM
+data/
+input/
+
+# Python & Jupyter caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
