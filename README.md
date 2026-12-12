@@ -1,6 +1,6 @@
-# RSNA Intracranial Hemorrhage Detection
+# Intracranial Hemorrhage Detection
 
-A production-quality, Kaggle-ready PyTorch medical imaging deep learning pipeline for slice-level multi-label classification of intracranial hemorrhage from non-contrast head CT DICOM scans.
+A production-quality, PyTorch medical imaging deep learning pipeline for slice-level multi-label classification of intracranial hemorrhage from non-contrast head CT DICOM scans.
 
 ---
 
