@@ -191,16 +191,29 @@ function readOnnxMetadata(bytes: Uint8Array) {
   return metadata;
 }
 
+const modelSessions = new WeakMap<File, Promise<ort.InferenceSession>>();
+
+export function preloadModel(modelFile: File) {
+  if (modelFile.size > 250 * 1024 * 1024) throw new Error("Model file is too large for an in-browser test (maximum 250 MB).");
+  let sessionPromise = modelSessions.get(modelFile);
+  if (!sessionPromise) {
+    sessionPromise = modelFile.arrayBuffer().then((buffer) =>
+      ort.InferenceSession.create(new Uint8Array(buffer), { executionProviders: ["wasm"] }),
+    );
+    modelSessions.set(modelFile, sessionPromise);
+    sessionPromise.catch(() => modelSessions.delete(modelFile));
+  }
+  return sessionPromise;
+}
+
 export async function runInference(modelFile: File, dicomFile: File, normalize: boolean) {
   if (modelFile.size > 250 * 1024 * 1024) throw new Error("Model file is too large for an in-browser test (maximum 250 MB).");
   if (dicomFile.size > 128 * 1024 * 1024) throw new Error("DICOM file is too large for an in-browser test (maximum 128 MB).");
-  const modelBytes = new Uint8Array(await modelFile.arrayBuffer());
-  const metadata = readOnnxMetadata(modelBytes);
-  const session = await ort.InferenceSession.create(modelBytes, { executionProviders: ["wasm"] });
-  try {
-    if (session.inputNames.length !== 1 || session.outputNames.length !== 1) {
-      throw new Error("Expected one model input and one probability output, matching the notebook ONNX export.");
-    }
+  const [modelBuffer, session] = await Promise.all([modelFile.arrayBuffer(), preloadModel(modelFile)]);
+  const metadata = readOnnxMetadata(new Uint8Array(modelBuffer));
+  if (session.inputNames.length !== 1 || session.outputNames.length !== 1) {
+    throw new Error("Expected one model input and one probability output, matching the notebook ONNX export.");
+  }
     const inputName = session.inputNames[0];
     const outputName = session.outputNames[0];
     const inputMetadata = session.inputMetadata[0] as { shape?: Array<number | string> } | undefined;
@@ -260,7 +273,4 @@ export async function runInference(modelFile: File, dicomFile: File, normalize: 
     });
     const previewImage = { pixels: Array.from(preview), width: slice.width, height: slice.height };
     return { predictions, preview: previewImage, imageSize, inferenceTarget: "WebAssembly · local", windows, metadataDetected: metadata.size > 0, normalizationApplied: normalize };
-  } finally {
-    await session.release();
-  }
 }

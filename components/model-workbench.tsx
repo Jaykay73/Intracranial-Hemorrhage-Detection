@@ -6,7 +6,7 @@ import {
   CircleHelp, Cpu, FileImage, FileUp, Layers3, LoaderCircle, LockKeyhole, ScanLine,
   ShieldCheck, SlidersHorizontal, X,
 } from "lucide-react";
-import { runInference, type DicomPreview, type Prediction } from "@/lib/inference";
+import { preloadModel, runInference, type DicomPreview, type Prediction } from "@/lib/inference";
 
 const SAMPLE_DICOMS = [
   { name: "Baseline phantom", detail: "Uniform synthetic pixel field", file: "synthetic-pattern-01.dcm" },
@@ -88,10 +88,10 @@ export function ModelWorkbench() {
         if (!response.ok) throw new Error("The included model could not be loaded.");
         return response.blob();
       })
-      .then((blob) => {
-        if (active) {
-          setModel(new File([blob], "best_model.onnx", { type: "application/octet-stream" }));
-        }
+      .then(async (blob) => {
+        const includedModel = new File([blob], "best_model.onnx", { type: "application/octet-stream" });
+        await preloadModel(includedModel);
+        if (active) setModel(includedModel);
       })
       .catch((cause) => {
         if (active) setError(cause instanceof Error ? cause.message : "The included model could not be loaded.");
@@ -194,8 +194,8 @@ export function ModelWorkbench() {
               </div>
               <div className="field-block">
                 <div className="field-heading"><label htmlFor="model-file">Trained model</label><span className="required-label">REQUIRED</span></div>
-                <FilePicker id="model-file" disabled={loading || modelLoading} title={modelLoading ? "Loading included model…" : "Choose another ONNX model"} description={modelLoading ? "Downloading bundled model" : "Replace the included model · .onnx"} accept=".onnx,application/octet-stream" file={model} onFile={(file) => { setModel(file); setResult(null); setPreview(null); setError(""); }} icon={Cpu} />
-                <p className="field-hint">{modelLoading ? "Loading the trained model from this site…" : model ? "Included trained model is ready. You can replace it with another .onnx file." : "Select an ONNX model to continue."}</p>
+                <FilePicker id="model-file" disabled={loading || modelLoading} title={modelLoading ? "Preparing included model…" : "Choose another ONNX model"} description={modelLoading ? "Loading ONNX runtime" : "Replace the included model · .onnx"} accept=".onnx,application/octet-stream" file={model} onFile={(file) => { setModel(file); setResult(null); setPreview(null); setError(""); }} icon={Cpu} />
+                <p className="field-hint">{modelLoading ? "Loading and initializing the trained ONNX model in your browser…" : model ? "Included ONNX model is initialized and ready. You can replace it with another .onnx file." : "Select an ONNX model to continue."}</p>
               </div>
               <div className="field-block scan-block">
                 <div className="field-heading"><label htmlFor="scan-file">CT slice</label><span className="required-label">REQUIRED</span></div>
